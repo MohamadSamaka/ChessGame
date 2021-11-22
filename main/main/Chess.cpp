@@ -58,8 +58,10 @@ void Chess::ValidateInput() {
 void Chess::PossibilitiesFiller(){
 	for (int y = 0; y < 8; y++)
 		for (int x = 0; x < 8; x++) {
-			if(board.ChessBoard[y][x] != NULL)
+			if (board.ChessBoard[y][x] != NULL) {
+				board.ChessBoard[y][x]->PossibleMoves.clear(); // old moves are not valid after the board changed
 				board.ChessBoard[y][x]->PossibilitiesFiller(x, y, board.ChessBoard);
+			}
 		}
 }
 
@@ -88,7 +90,6 @@ bool Chess::ValidateMove() {
 void Chess::MovePiece() {
 	board.ChessBoard[ty][tx_int] = board.ChessBoard[cy][cx_int];
 	board.ChessBoard[cy][cx_int] = NULL;
-	board.ChessBoard[ty][tx_int]->PossibleMoves.clear();
 	//CopyPos.clear();
 	//CopyPosFiller();
 	PossibilitiesFiller();

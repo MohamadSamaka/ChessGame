@@ -24,414 +24,87 @@ void Pieces::PrintName() {
 }
 
 
-void King::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	for (int i = y - 1; i <= y + 1; i++)
-		for (int j = x - 1; j <= x + 1; j++) {
-			if (i < 0 || i > 7 || j < 0 || j > 7 || (i == y && j == x))
-				continue;
-
-			if (b[i][j] == NULL) {
-				this->PossibleMoves.push_back({ i, j });
-				continue;
-			}
-
-			if (!ColorChcker(this->color, b[i][j]->GetColor())) {
-				this->PossibleMoves.push_back({ i, j });
-			}
-		}
-}
-
-
-
-void Queen::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	//////bishop section
-
-	int Tx = x, Ty = y, color = this->color, tcolor;
-	bool flag = false;
-	while (Tx < 7 && Ty > 0) {
-		Tx++; Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx--; Ty++;
-			break;
-		}
-	}
-
-	while (Tx >= 0 && Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-		if (Tx == x && Ty == y) {
-			flag = true;
-			Tx--; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {///
-			this->PossibleMoves.push_back({ Ty, Tx });
-			Tx--; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(tcolor, color)) {
-			this->PossibleMoves.push_back({ Ty, Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(tcolor, color) && flag)
-			break;
-
-		Tx--; Ty++;
-	}
-
-	flag = false;
-	Tx = x; Ty = y;
-	while (Tx > 0 && Ty > 0) {
-		Tx--; Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx++; Ty++;
-			break;
-		}
-	}
-
-	while (Tx < 8 && Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-		if (Tx == x && Ty == y) {
-			flag = true;
-			Tx++; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {///
-			this->PossibleMoves.push_back({ Ty, Tx });
-			Tx++; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(tcolor, color)) {
-			this->PossibleMoves.push_back({ Ty, Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(tcolor, color) && flag)
-			break;
-
-		Tx++; Ty++;
-	}
-
-
-	//rook's section
-
-	Tx = x; Ty = y;
-	flag = false;
-	while (Tx > 0) {
-		Tx--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx++;
-			break;
-		}
-	}
-	while (Tx < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-
-		if (Tx == x) {
-			Tx++;
-			flag = true;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			Tx++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(b[Ty][Tx]->GetColor(), color)) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(b[Ty][Tx]->GetColor(), color) && flag)
-			break;
-
-		Tx++;
-	}
-	Tx = x; Ty = y;
-	flag = false;
-
-	while (Ty > 0) {
-		Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Ty++;
-			break;
-		}
-	}
-
-	while (Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-
-		if (Ty == y) {
-			Ty++;
-			flag = true;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(b[Ty][Tx]->GetColor(), color)) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(b[Ty][Tx]->GetColor(), color) && flag)
-			break;
-
-		Ty++;
-	}
-}
-
-
-
-void Bishop::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	int Tx = x, Ty = y, color = this->color, tcolor;
-	bool flag = false;
-	while (Tx < 7 && Ty > 0) {
-		Tx++; Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx--; Ty++;
-			break;
-		}
-	}
-
-	while (Tx >= 0 && Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-		if (Tx == x && Ty == y) { 
-			flag = true;
-			Tx--; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {///
-			this->PossibleMoves.push_back({ Ty, Tx });
-			Tx--; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(tcolor, color)) {
-			this->PossibleMoves.push_back({ Ty, Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(tcolor, color) && flag)
-			break;
-
-		Tx--; Ty++;
-	}
-
-	flag = false;
-	Tx = x; Ty = y;
-	while (Tx > 0 && Ty > 0) {
-		Tx--; Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx++; Ty++;
-			break;
-		}
-	}
-
-	while (Tx < 8 && Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-		if (Tx == x && Ty == y) {
-			flag = true;
-			Tx++; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {///
-			this->PossibleMoves.push_back({ Ty, Tx });
-			Tx++; Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(tcolor, color)) {
-			this->PossibleMoves.push_back({ Ty, Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(tcolor, color) && flag)
-			break;
-
-		Tx++; Ty++;
-	}
-
-}
-
-
-
-void Knight::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	for (int i = 1, j = 2; i <= 2; i++, j--) {
-		int Tx[] = { x + i, x - i };
-		for (int c = 0; c <= 1; c++) {
-			if (Tx[c] < 0 || Tx[c] > 7)
-				continue;
-			if ((y + j) <= 7)
-				if(b[y + j][Tx[c]] == NULL || !ColorChcker(this->color, b[y + j][Tx[c]]->GetColor()))
-					this->PossibleMoves.push_back({ y + j, Tx[c] });
-			if ((y - j) >= 0)
-				if (b[y - j][Tx[c]] == NULL || !ColorChcker(this->color, b[y - j][Tx[c]]->GetColor()))
-					this->PossibleMoves.push_back({ y - j, Tx[c] });
-		}
-	}
-
-}
-
-
-
-void Rook::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	int Tx = x, Ty = y, color = this->color, tcolor;
-	bool flag = false;
-	while (Tx > 0) {
-		Tx--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Tx++;
-			break;
-		}
-	}
-	while (Tx < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-
-		if (Tx == x) {
-			Tx++;
-			flag = true;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			Tx++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(b[Ty][Tx]->GetColor(), color)) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(b[Ty][Tx]->GetColor(), color) && flag)
-			break;
-
-		Tx++;
-	}
-	Tx = x; Ty = y;
-	flag = false;
-
-	while (Ty > 0) {
-		Ty--;
-		if (b[Ty][Tx] != NULL) {
-			if (ColorChcker(b[Ty][Tx]->GetColor(), color))
-				Ty++;
-			break;
-		}
-	}
-
-	while (Ty < 8) {
-		if (b[Ty][Tx] != NULL)
-			tcolor = b[Ty][Tx]->GetColor();
-
-		if (Ty == y) {
-			Ty++;
-			flag = true;
-			continue;
-		}
-
-		if (b[Ty][Tx] == NULL) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			Ty++;
-			continue;
-		}
-
-		if (b[Ty][Tx] != NULL && !ColorChcker(b[Ty][Tx]->GetColor(), color)) {
-			this->PossibleMoves.push_back({ Ty,Tx });
-			if (flag)
-				break;
-		}
-
-		if (b[Ty][Tx] != NULL && ColorChcker(b[Ty][Tx]->GetColor(), color) && flag)
-			break;
-
-		Ty++;
-	}
-}
-
-
-Pawn::Pawn() {
-	FirstStep = true;
-}
-
-
-
-void Pawn::PossibilitiesFiller(int x, int y, std::vector<std::vector<Pieces*>> b) {
-	int step, F = 1;
-	if (color == BLACK)
-		F = -1;
-	FirstStep == true ? step = 2 : step = 1;
-	for (int i = x - 1; i <= x + 1; i+=2) {
-		int s = y + 1 * F;
-		if(i >= 0 && i<= 7)
-			if (b[s][i] != NULL)
-				if (!ColorChcker(color, b[s][i]->GetColor())) {
-					this->PossibleMoves.push_back({ s , i });
-				}
-	}
-
-	for (int i = 1; i <= step; i++) {
-		int val = y + i * F;
-		if (b[val][x] == NULL)
-			this->PossibleMoves.push_back({ val , x });
-	}
-
-	FirstStep = false;
-}
-
-
-
-
-//
-//inline bool Validate(int flip, int var, int FixedNum, std::vector<std::vector<int>> c){
-//	for (int j = 0; j < c.size() - 1; j++)
-//		if (flip == 0) {
-//			if (c[j][0] == FixedNum && c[j][1] == var)
-//				return true;
-//		}
-//		else if (c[j][0] == var && c[j][1] == FixedNum)
-//			return true;
-//	return false;
-//}
-
-
-inline bool ColorChcker(int Acolor, int Tcolor) {
-	if (Acolor == Tcolor)
+bool Pieces::AddMove(int x, int y, const Grid& b) {
+	if (!IsInside(x, y))
+		return false;
+	if (b[y][x] == NULL) {
+		this->PossibleMoves.push_back({ y, x });
 		return true;
+	}
+	if (!ColorChcker(this->color, b[y][x]->GetColor()))
+		this->PossibleMoves.push_back({ y, x });
 	return false;
+}
+
+
+void Pieces::SlideFiller(int x, int y, int dx, int dy, const Grid& b) {
+	for (int Tx = x + dx, Ty = y + dy; AddMove(Tx, Ty, b); Tx += dx, Ty += dy);
+}
+
+
+
+void King::PossibilitiesFiller(int x, int y, const Grid& b) {
+	for (int i = y - 1; i <= y + 1; i++)
+		for (int j = x - 1; j <= x + 1; j++)
+			if (i != y || j != x)
+				AddMove(j, i, b);
+}
+
+
+
+void Queen::PossibilitiesFiller(int x, int y, const Grid& b) {
+	// the queen is just a rook and a bishop together
+	for (int dy = -1; dy <= 1; dy++)
+		for (int dx = -1; dx <= 1; dx++)
+			if (dx != 0 || dy != 0)
+				SlideFiller(x, y, dx, dy, b);
+}
+
+
+
+void Bishop::PossibilitiesFiller(int x, int y, const Grid& b) {
+	SlideFiller(x, y, 1, 1, b);
+	SlideFiller(x, y, 1, -1, b);
+	SlideFiller(x, y, -1, 1, b);
+	SlideFiller(x, y, -1, -1, b);
+}
+
+
+
+void Knight::PossibilitiesFiller(int x, int y, const Grid& b) {
+	for (int i = 1, j = 2; i <= 2; i++, j--) {
+		AddMove(x + i, y + j, b);
+		AddMove(x + i, y - j, b);
+		AddMove(x - i, y + j, b);
+		AddMove(x - i, y - j, b);
+	}
+}
+
+
+
+void Rook::PossibilitiesFiller(int x, int y, const Grid& b) {
+	SlideFiller(x, y, 1, 0, b);
+	SlideFiller(x, y, -1, 0, b);
+	SlideFiller(x, y, 0, 1, b);
+	SlideFiller(x, y, 0, -1, b);
+}
+
+
+
+void Pawn::PossibilitiesFiller(int x, int y, const Grid& b) {
+	int F = (color == WHITE) ? 1 : -1; // which way the pawn walks
+	int StartRow = (color == WHITE) ? 1 : 6;
+	int s = y + F;
+	if (s < 0 || s > 7)
+		return;
+
+	for (int i = x - 1; i <= x + 1; i += 2) // eating
+		if (IsInside(i, s) && b[s][i] != NULL && !ColorChcker(color, b[s][i]->GetColor()))
+			this->PossibleMoves.push_back({ s, i });
+
+	if (b[s][x] == NULL) {
+		this->PossibleMoves.push_back({ s, x });
+		if (y == StartRow && b[s + F][x] == NULL) // two steps only from the start, and only if nothing is in the way
+			this->PossibleMoves.push_back({ s + F, x });
+	}
 }

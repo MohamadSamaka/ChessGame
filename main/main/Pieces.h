@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <string>
 #include <vector>
 #define Wrook L"\u2656"
 #define Wknight L"\u2658"
@@ -15,13 +16,25 @@
 #define Bpawn L"\u265F"
 #define WHITE 1
 #define BLACK 0
-//for (int j = 0; j < c.size(); j++)
-//	if (c[j][0] == i && c[j][1] == x)
+
+class Pieces;
+typedef std::vector<std::vector<Pieces*>> Grid; // the board, indexed [y][x]
+
+inline bool IsInside(int x, int y) {
+	return x >= 0 && x < 8 && y >= 0 && y < 8;
+}
+
+inline bool ColorChcker(int AColor, int TColor) {
+	return AColor == TColor;
+}
+
 class Pieces
 {
 	std::wstring name;
 protected:
 	int color;
+	bool AddMove(int x, int y, const Grid& b); // adds the cell if its empty or has an enemy, returns true if it was empty
+	void SlideFiller(int x, int y, int dx, int dy, const Grid& b); // keeps walking in one direction until something blocks it
 public:
 	std::vector<std::vector<int>> PossibleMoves;
 	void SetName(std::wstring name);
@@ -29,7 +42,7 @@ public:
 	int GetColor();
 	std::wstring GetName();
 	void PrintName();
-	virtual void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {}) = 0;
+	virtual void PossibilitiesFiller(int x, int y, const Grid& b) = 0;
 };
 
 
@@ -38,7 +51,7 @@ class King :public Pieces
 {
 public:
 	King() {};
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
 
 
@@ -47,7 +60,7 @@ class Queen :public Pieces
 {
 public:
 	Queen() {};
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
 
 
@@ -56,7 +69,7 @@ class Bishop :public Pieces
 {
 public:
 	Bishop() {};
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
 
 
@@ -65,7 +78,7 @@ class Knight :public Pieces
 {
 public:
 	Knight() {};
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
 
 
@@ -74,20 +87,14 @@ class Rook :public Pieces
 {
 public:
 	Rook() {};
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
 
 
 
 class Pawn:public Pieces
 {
-	bool FirstStep;
 public:
-	Pawn();
-	void PossibilitiesFiller(int y, int x, std::vector<std::vector<Pieces*>> = {})override;
+	Pawn() {};
+	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 };
-
-
-inline bool Validate(int flip, int pos, int FixedNum, std::vector<std::vector<int>> c);
-
-inline bool ColorChcker(int AColor, int TColor);
