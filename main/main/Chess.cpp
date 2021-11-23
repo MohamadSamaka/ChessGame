@@ -3,6 +3,7 @@ Chess::Chess() {
 	//BlackPlayer.SetColor(BLACK);
 	//WhitePlayer.SetColor(WHITE);
 	GameStart = true;
+	Turn = WHITE; // white always starts
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
 	board.InitialInitializer(BlackPlayer.PiecesVec, BlackPlayer.GetColor());
 	//CopyPosFiller();
@@ -75,6 +76,8 @@ bool Chess::ValidateMove() {
 		Report = ReportStatus::EMPTY;
 		//return false;
 	}
+	else if (board.ChessBoard[cy][cx_int]->GetColor() != Turn)
+		Report = ReportStatus::WRONGTURN;
 	else
 		for (int i = 0; i < board.ChessBoard[cy][cx_int]->PossibleMoves.size(); i++)
 			if (board.ChessBoard[cy][cx_int]->PossibleMoves[i][0] == ty &&
@@ -90,6 +93,7 @@ bool Chess::ValidateMove() {
 void Chess::MovePiece() {
 	board.ChessBoard[ty][tx_int] = board.ChessBoard[cy][cx_int];
 	board.ChessBoard[cy][cx_int] = NULL;
+	Turn = (Turn == WHITE) ? BLACK : WHITE;
 	//CopyPos.clear();
 	//CopyPosFiller();
 	PossibilitiesFiller();
@@ -98,6 +102,12 @@ void Chess::MovePiece() {
 
 
 	
+std::wstring Chess::TurnName() {
+	return Turn == WHITE ? L"white" : L"black";
+}
+
+
+
 void Chess::BoardPrintWithReport(){
 	board.BoardPrinter();
 	switch (Report) {
@@ -107,5 +117,8 @@ void Chess::BoardPrintWithReport(){
 		std::wcout << "[+] The piece has been moved successfully! - do you next move now\n"; break;
 	case ReportStatus::FAIL:
 		std::wcout << "[-] Make sure from your move - try again now!\n"; break;
+	case ReportStatus::WRONGTURN:
+		std::wcout << "[-] This is not your piece! - try again now!\n"; break;
 	}
+	std::wcout << TurnName() << "'s turn\n";
 }
