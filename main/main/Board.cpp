@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "Board.h"
 
 Board::Board() {
@@ -128,23 +129,17 @@ void Board::InitialInitializer(std::vector<std::vector<Pieces*>> pieces, int col
 
 void Board::BoardPrinter() {
 	system("cls");
-	std::wcout << " ";
-	for (char i = 'A'; i <= 'H'; i++)
-		std::wcout << i << " ";
-	std::wcout << std::endl;
-	std::wcout << " ---------------\n";
-	int flip = -1;
-	for (int i = 0; i < 8; i++)
+	std::wcout << "  a b c d e f g h\n";
+	std::wcout << " -----------------\n";
+	for (int i = 7; i >= 0; i--) // white sits at the bottom
 	{
+		std::wcout << i + 1 << '|';
 		for (int j = 0; j < 8; j++)
-			if (ChessBoard[i][j] != NULL)
-				std::wcout << (j == 0 ? '|' : '\0') << ChessBoard[i][j]->GetName().c_str() << '|';
-			else
-				std::wcout << (j == 0 ? '|' : '\0') << " " << '|';
-		std::wcout << " " << i << std::endl;
-		if (i < 7)
-			for (int j = 0; j <= 17; j++, flip *= -1)
-				std::wcout << (j < 17 ? (flip != -1 ? '-' : (j != 0 && j != 16 ? '+' : '|')) : '\n');
+			std::wcout << (ChessBoard[i][j] != NULL ? ChessBoard[i][j]->GetName() : L" ") << '|';
+		std::wcout << i + 1 << std::endl;
+		if (i > 0)
+			std::wcout << " |-+-+-+-+-+-+-+-|\n";
 	}
-	std::wcout << " ---------------\n";
+	std::wcout << " -----------------\n";
+	std::wcout << "  a b c d e f g h\n";
 }

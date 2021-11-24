@@ -1,15 +1,17 @@
+#include <cctype>
+#include <string>
 #include "Chess.h"
 Chess::Chess() {
 	//BlackPlayer.SetColor(BLACK);
 	//WhitePlayer.SetColor(WHITE);
 	GameStart = true;
 	Turn = WHITE; // white always starts
+	Report = ReportStatus::SUCCESSFUL;
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
 	board.InitialInitializer(BlackPlayer.PiecesVec, BlackPlayer.GetColor());
 	//CopyPosFiller();
 	PossibilitiesFiller();
 	board.BoardPrinter();
-	MAP = { {'A', 0}, {'B', 1} ,{'C', 2} , {'D', 3}, {'E', 4}, {'F', 5}, {'G', 6}, {'H', 7} };
 }
 
 
@@ -24,34 +26,36 @@ Chess::Chess() {
 
 
 
+bool Chess::ReadSquare(const std::string& text, int pos, int& x, int& y) {
+	x = text[pos] - 'a';
+	y = text[pos + 1] - '1';
+	return IsInside(x, y);
+}
+
+
+
 void Chess::ValidateInput() {
-	while (true)
-	{
-		std::cin >> cy >> cx >> ty >> tx;
-		cx = toupper(cx); tx = toupper(tx);
-		if (std::cin.fail()) //the part is important to avoid problems in input
-		{
-			cy = -1;
-			std::cin.clear();
-			std::cin.ignore(100, '\n');
-			system("cls");
-			board.BoardPrinter();
-			std::wcout << "[-] Please enter a valid value !\n";
-			continue;
-		}
-		break;
+	std::wcout << "> ";
+	std::string line;
+	if (!std::getline(std::cin, line)) { // the input got closed, nothing more to read
+		InputStatus = STATUS::QUIT;
+		return;
 	}
-	if (cy > 7 || cy < 0 || ty > 7 || ty < 0 || cx > 'H' || cx < 'A' || tx > 'H' || tx < 'A') {
-		system("cls");
-		board.BoardPrinter();
-		std::wcout << "[-] Please enter a valid values !\n";
-		InputStatus = STATUS::INVALID;
-	}
-	else {
-		cx_int = MAP[cx];
-		tx_int = MAP[tx];
+
+	std::string text; // the same line without spaces and in small letters
+	for (char c : line)
+		if (!isspace((unsigned char)c) && c != '-')
+			text += (char)tolower((unsigned char)c);
+
+	InputStatus = STATUS::INVALID;
+	if (text == "quit" || text == "exit")
+		InputStatus = STATUS::QUIT;
+	else if (text == "help")
+		Report = ReportStatus::HELP;
+	else if (text.size() == 4 && ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty))
 		InputStatus = STATUS::VALID;
-	}
+	else
+		Report = ReportStatus::BADINPUT;
 }
 
 
@@ -79,7 +83,7 @@ bool Chess::ValidateMove() {
 	else if (board.ChessBoard[cy][cx_int]->GetColor() != Turn)
 		Report = ReportStatus::WRONGTURN;
 	else
-		for (int i = 0; i < board.ChessBoard[cy][cx_int]->PossibleMoves.size(); i++)
+		for (size_t i = 0; i < board.ChessBoard[cy][cx_int]->PossibleMoves.size(); i++)
 			if (board.ChessBoard[cy][cx_int]->PossibleMoves[i][0] == ty &&
 				board.ChessBoard[cy][cx_int]->PossibleMoves[i][1] == tx_int) {
 				ValidOrNot = true;
@@ -101,9 +105,17 @@ void Chess::MovePiece() {
 }
 
 
-	
+
 std::wstring Chess::TurnName() {
 	return Turn == WHITE ? L"white" : L"black";
+}
+
+
+
+void Chess::PrintHelp() {
+	std::wcout << "type the cell of your piece then where you want it to go, for example: e2 e4\n";
+	std::wcout << "help - shows this\n";
+	std::wcout << "quit - closes the game\n";
 }
 
 
@@ -119,6 +131,10 @@ void Chess::BoardPrintWithReport(){
 		std::wcout << "[-] Make sure from your move - try again now!\n"; break;
 	case ReportStatus::WRONGTURN:
 		std::wcout << "[-] This is not your piece! - try again now!\n"; break;
+	case ReportStatus::BADINPUT:
+		std::wcout << "[-] Please enter a valid value ! (example: e2 e4)\n"; break;
+	case ReportStatus::HELP:
+		PrintHelp(); break;
 	}
 	std::wcout << TurnName() << "'s turn\n";
 }
