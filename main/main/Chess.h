@@ -18,6 +18,7 @@ protected:
 	//Player WhitePlayer(WHITE);
 	bool ReadSquare(const std::string& text, int pos, int& x, int& y); // turns something like "e2" into coords
 	void PrintHelp();
+	void RemoveIllegalMoves(int x, int y); // drops the moves that leave the king in check
 public:
 	Player WhitePlayer{ 1 };
 	Player BlackPlayer{ 0 };

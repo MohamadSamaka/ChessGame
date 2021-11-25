@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -35,6 +36,7 @@ protected:
 	int color;
 	bool AddMove(int x, int y, const Grid& b); // adds the cell if its empty or has an enemy, returns true if it was empty
 	void SlideFiller(int x, int y, int dx, int dy, const Grid& b); // keeps walking in one direction until something blocks it
+	bool PathIsClear(int x, int y, int tx, int ty, const Grid& b) const; // only for straight and diagonal lines
 public:
 	std::vector<std::vector<int>> PossibleMoves;
 	void SetName(std::wstring name);
@@ -43,6 +45,7 @@ public:
 	std::wstring GetName();
 	void PrintName();
 	virtual void PossibilitiesFiller(int x, int y, const Grid& b) = 0;
+	virtual bool Attacks(int x, int y, int tx, int ty, const Grid& b) const = 0; // can the piece at (x, y) hit (tx, ty)?
 };
 
 
@@ -52,6 +55,7 @@ class King :public Pieces
 public:
 	King() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
 
 
@@ -61,6 +65,7 @@ class Queen :public Pieces
 public:
 	Queen() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
 
 
@@ -70,6 +75,7 @@ class Bishop :public Pieces
 public:
 	Bishop() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
 
 
@@ -79,6 +85,7 @@ class Knight :public Pieces
 public:
 	Knight() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
 
 
@@ -88,6 +95,7 @@ class Rook :public Pieces
 public:
 	Rook() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
 
 
@@ -97,4 +105,5 @@ class Pawn:public Pieces
 public:
 	Pawn() {};
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
+	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };

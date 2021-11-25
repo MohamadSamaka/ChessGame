@@ -42,6 +42,15 @@ void Pieces::SlideFiller(int x, int y, int dx, int dy, const Grid& b) {
 }
 
 
+bool Pieces::PathIsClear(int x, int y, int tx, int ty, const Grid& b) const {
+	int dx = (tx > x) - (tx < x), dy = (ty > y) - (ty < y);
+	for (int Tx = x + dx, Ty = y + dy; Tx != tx || Ty != ty; Tx += dx, Ty += dy)
+		if (b[Ty][Tx] != NULL)
+			return false;
+	return true;
+}
+
+
 
 void King::PossibilitiesFiller(int x, int y, const Grid& b) {
 	for (int i = y - 1; i <= y + 1; i++)
@@ -107,4 +116,46 @@ void Pawn::PossibilitiesFiller(int x, int y, const Grid& b) {
 		if (y == StartRow && b[s + F][x] == NULL) // two steps only from the start, and only if nothing is in the way
 			this->PossibleMoves.push_back({ s + F, x });
 	}
+}
+
+
+
+bool King::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	int dx = std::abs(tx - x), dy = std::abs(ty - y);
+	return dx <= 1 && dy <= 1 && (dx + dy) != 0;
+}
+
+
+
+bool Queen::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	int dx = std::abs(tx - x), dy = std::abs(ty - y);
+	if ((dx + dy) == 0 || (dx != 0 && dy != 0 && dx != dy))
+		return false;
+	return PathIsClear(x, y, tx, ty, b);
+}
+
+
+
+bool Bishop::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	int dx = std::abs(tx - x), dy = std::abs(ty - y);
+	return dx == dy && dx != 0 && PathIsClear(x, y, tx, ty, b);
+}
+
+
+
+bool Knight::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	return std::abs(tx - x) * std::abs(ty - y) == 2;
+}
+
+
+
+bool Rook::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	return (x == tx) != (y == ty) && PathIsClear(x, y, tx, ty, b);
+}
+
+
+
+bool Pawn::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+	int F = (color == WHITE) ? 1 : -1;
+	return ty == y + F && std::abs(tx - x) == 1; // pawns only eat diagonally
 }

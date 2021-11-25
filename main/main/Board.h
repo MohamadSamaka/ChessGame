@@ -25,6 +25,9 @@ public:
 	bool temp = true;
 	void InitialInitializer(std::vector<std::vector<Pieces*>>BPiec, int color);
 	void BoardPrinter();
+	bool IsAttacked(int x, int y, int ByColor); // is this cell under attack by that color
+	bool IsInCheck(int color);
+	bool LeavesKingInCheck(int x, int y, int tx, int ty); // tries the move, checks the king, then puts everything back
 	//std::vector<std::vector<Pieces*>> ChessBoard = { {}, {}, {}, {}, {}, {}, {}, {} };
 	std::vector<std::vector<Pieces*>> ChessBoard = { {}, {}, {}, {}, {}, {}, {}, {} };
 

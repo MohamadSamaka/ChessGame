@@ -63,11 +63,26 @@ void Chess::ValidateInput() {
 void Chess::PossibilitiesFiller(){
 	for (int y = 0; y < 8; y++)
 		for (int x = 0; x < 8; x++) {
-			if (board.ChessBoard[y][x] != NULL) {
-				board.ChessBoard[y][x]->PossibleMoves.clear(); // old moves are not valid after the board changed
-				board.ChessBoard[y][x]->PossibilitiesFiller(x, y, board.ChessBoard);
-			}
+			Pieces* piece = board.ChessBoard[y][x];
+			if (piece == NULL)
+				continue;
+			piece->PossibleMoves.clear(); // old moves are not valid after the board changed
+			if (piece->GetColor() != Turn)
+				continue; // only the player who moves now needs moves
+			piece->PossibilitiesFiller(x, y, board.ChessBoard);
+			RemoveIllegalMoves(x, y);
 		}
+}
+
+
+
+void Chess::RemoveIllegalMoves(int x, int y) {
+	Pieces* piece = board.ChessBoard[y][x];
+	std::vector<std::vector<int>> Legal;
+	for (const auto& move : piece->PossibleMoves)
+		if (!board.LeavesKingInCheck(x, y, move[1], move[0]))
+			Legal.push_back(move);
+	piece->PossibleMoves = Legal;
 }
 
 
@@ -136,5 +151,7 @@ void Chess::BoardPrintWithReport(){
 	case ReportStatus::HELP:
 		PrintHelp(); break;
 	}
+	if (board.IsInCheck(Turn))
+		std::wcout << "[!] check! your king is in danger\n";
 	std::wcout << TurnName() << "'s turn\n";
 }

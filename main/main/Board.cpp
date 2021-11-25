@@ -143,3 +143,39 @@ void Board::BoardPrinter() {
 	std::wcout << " -----------------\n";
 	std::wcout << "  a b c d e f g h\n";
 }
+
+
+
+bool Board::IsAttacked(int x, int y, int ByColor) {
+	for (int i = 0; i < 8; i++)
+		for (int j = 0; j < 8; j++)
+			if (ChessBoard[i][j] != NULL && ChessBoard[i][j]->GetColor() == ByColor
+				&& ChessBoard[i][j]->Attacks(j, i, x, y, ChessBoard))
+				return true;
+	return false;
+}
+
+
+
+bool Board::IsInCheck(int color) {
+	int Enemy = (color == WHITE) ? BLACK : WHITE;
+	for (int i = 0; i < 8; i++)
+		for (int j = 0; j < 8; j++)
+			if (ChessBoard[i][j] != NULL && ChessBoard[i][j]->GetColor() == color
+				&& dynamic_cast<King*>(ChessBoard[i][j]) != NULL)
+				return IsAttacked(j, i, Enemy);
+	return false;
+}
+
+
+
+bool Board::LeavesKingInCheck(int x, int y, int tx, int ty) {
+	Pieces* Moving = ChessBoard[y][x];
+	Pieces* Eaten = ChessBoard[ty][tx];
+	ChessBoard[ty][tx] = Moving;
+	ChessBoard[y][x] = NULL;
+	bool InCheck = IsInCheck(Moving->GetColor());
+	ChessBoard[y][x] = Moving;
+	ChessBoard[ty][tx] = Eaten;
+	return InCheck;
+}
