@@ -8,7 +8,8 @@ class Chess
 {
 protected:
 	int cy, ty, cx_int, tx_int; //coords variables
-	bool GameStart;
+	bool GameOver;
+	std::wstring Result; // how the game ended
 	int Turn; // who plays now, WHITE or BLACK
 	//std::vector<std::vector<int>>CopyPos = {}; /*Stores The Coords Of Already Exist Pieces, These Coords Gonna Be Avoided
 	//										   When We Make The Possible Moves*/
@@ -19,13 +20,16 @@ protected:
 	bool ReadSquare(const std::string& text, int pos, int& x, int& y); // turns something like "e2" into coords
 	void PrintHelp();
 	void RemoveIllegalMoves(int x, int y); // drops the moves that leave the king in check
+	bool HasAnyMove();
+	void CheckGameEnd();
+	void Resign();
 public:
 	Player WhitePlayer{ 1 };
 	Player BlackPlayer{ 0 };
 	//Player WhitePlayer;
 	Board board;
 	enum class STATUS { VALID, INVALID, QUIT }; //Input Status
-	enum class ReportStatus {SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP}; //Result Of Tying To Move Piece
+	enum class ReportStatus {NONE, SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP}; //Result Of Tying To Move Piece
 	STATUS InputStatus;
 	ReportStatus Report;
 	Chess();
@@ -36,4 +40,7 @@ public:
 	void BoardPrintWithReport();
 	void ValidateInput();
 	std::wstring TurnName();
+	std::wstring EnemyName(); // the one who is waiting
+	bool IsGameOver();
+	bool AskYesNo(const std::wstring& question);
 };

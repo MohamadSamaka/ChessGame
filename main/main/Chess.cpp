@@ -4,9 +4,9 @@
 Chess::Chess() {
 	//BlackPlayer.SetColor(BLACK);
 	//WhitePlayer.SetColor(WHITE);
-	GameStart = true;
+	GameOver = false;
 	Turn = WHITE; // white always starts
-	Report = ReportStatus::SUCCESSFUL;
+	Report = ReportStatus::NONE;
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
 	board.InitialInitializer(BlackPlayer.PiecesVec, BlackPlayer.GetColor());
 	//CopyPosFiller();
@@ -52,6 +52,8 @@ void Chess::ValidateInput() {
 		InputStatus = STATUS::QUIT;
 	else if (text == "help")
 		Report = ReportStatus::HELP;
+	else if (text == "resign")
+		Resign();
 	else if (text.size() == 4 && ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty))
 		InputStatus = STATUS::VALID;
 	else
@@ -116,7 +118,55 @@ void Chess::MovePiece() {
 	//CopyPos.clear();
 	//CopyPosFiller();
 	PossibilitiesFiller();
+	CheckGameEnd();
 	//board.ChessBoard[ty][tx_int]->PossibilitiesFiller(tx_int, ty);
+}
+
+
+
+bool Chess::HasAnyMove() {
+	for (int y = 0; y < 8; y++)
+		for (int x = 0; x < 8; x++)
+			if (board.ChessBoard[y][x] != NULL && board.ChessBoard[y][x]->GetColor() == Turn
+				&& !board.ChessBoard[y][x]->PossibleMoves.empty())
+				return true;
+	return false;
+}
+
+
+
+void Chess::CheckGameEnd() {
+	if (HasAnyMove())
+		return;
+	GameOver = true;
+	if (board.IsInCheck(Turn))
+		Result = L"checkmate! " + EnemyName() + L" wins";
+	else
+		Result = L"stalemate! its a draw";
+}
+
+
+
+void Chess::Resign() {
+	GameOver = true;
+	Result = TurnName() + L" resigned, " + EnemyName() + L" wins";
+	Report = ReportStatus::NONE;
+}
+
+
+
+bool Chess::IsGameOver() {
+	return GameOver;
+}
+
+
+
+bool Chess::AskYesNo(const std::wstring& question) {
+	std::wcout << question << " (y/n) > ";
+	std::string answer;
+	if (!std::getline(std::cin, answer))
+		return false;
+	return !answer.empty() && tolower((unsigned char)answer[0]) == 'y';
 }
 
 
@@ -127,9 +177,16 @@ std::wstring Chess::TurnName() {
 
 
 
+std::wstring Chess::EnemyName() {
+	return Turn == WHITE ? L"black" : L"white";
+}
+
+
+
 void Chess::PrintHelp() {
 	std::wcout << "type the cell of your piece then where you want it to go, for example: e2 e4\n";
 	std::wcout << "help - shows this\n";
+	std::wcout << "resign - give up this game\n";
 	std::wcout << "quit - closes the game\n";
 }
 
@@ -138,6 +195,8 @@ void Chess::PrintHelp() {
 void Chess::BoardPrintWithReport(){
 	board.BoardPrinter();
 	switch (Report) {
+	case ReportStatus::NONE:
+		break;
 	case ReportStatus::EMPTY:
 		std::wcout << "[-] You picked an empty cell! - try again now!\n"; break;
 	case ReportStatus::SUCCESSFUL:
@@ -150,6 +209,10 @@ void Chess::BoardPrintWithReport(){
 		std::wcout << "[-] Please enter a valid value ! (example: e2 e4)\n"; break;
 	case ReportStatus::HELP:
 		PrintHelp(); break;
+	}
+	if (GameOver) {
+		std::wcout << "[*] " << Result << "\n";
+		return;
 	}
 	if (board.IsInCheck(Turn))
 		std::wcout << "[!] check! your king is in danger\n";
