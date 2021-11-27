@@ -179,3 +179,42 @@ bool Board::LeavesKingInCheck(int x, int y, int tx, int ty) {
 	ChessBoard[ty][tx] = Eaten;
 	return InCheck;
 }
+
+
+
+void Board::CastlingFiller(int x, int y) {
+	Pieces* king = ChessBoard[y][x];
+	int Enemy = (king->GetColor() == WHITE) ? BLACK : WHITE;
+	if (king->HasMoved || x != 4 || IsAttacked(x, y, Enemy)) // cant castle out of check
+		return;
+
+	for (int RookX : { 0, 7 }) {
+		Pieces* rook = ChessBoard[y][RookX];
+		if (dynamic_cast<Rook*>(rook) == NULL || rook->GetColor() != king->GetColor() || rook->HasMoved)
+			continue;
+
+		int dir = (RookX > x) ? 1 : -1;
+		bool Free = true;
+		for (int i = x + dir; i != RookX; i += dir)
+			if (ChessBoard[y][i] != NULL)
+				Free = false;
+
+		// the king cant pass through an attacked cell, where it lands gets checked with the other moves
+		if (Free && !IsAttacked(x + dir, y, Enemy))
+			king->PossibleMoves.push_back({ y, x + 2 * dir });
+	}
+}
+
+
+
+void Board::Move(int x, int y, int tx, int ty) {
+	Pieces* Moving = ChessBoard[y][x];
+	ChessBoard[ty][tx] = Moving;
+	ChessBoard[y][x] = NULL;
+	Moving->HasMoved = true;
+
+	if (dynamic_cast<King*>(Moving) != NULL && std::abs(tx - x) == 2) { // castling, bring the rook too
+		int RookX = (tx > x) ? 7 : 0;
+		Move(RookX, y, (x + tx) / 2, y);
+	}
+}

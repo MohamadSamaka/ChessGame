@@ -39,6 +39,7 @@ protected:
 	bool PathIsClear(int x, int y, int tx, int ty, const Grid& b) const; // only for straight and diagonal lines
 public:
 	std::vector<std::vector<int>> PossibleMoves;
+	bool HasMoved = false; // needed for castling
 	void SetName(std::wstring name);
 	void SetColor(int color);
 	int GetColor();

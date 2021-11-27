@@ -47,6 +47,13 @@ void Chess::ValidateInput() {
 		if (!isspace((unsigned char)c) && c != '-')
 			text += (char)tolower((unsigned char)c);
 
+	// castling can be typed as o-o (short side) or o-o-o (long side)
+	std::string rank = (Turn == WHITE) ? "1" : "8";
+	if (text == "oo" || text == "00")
+		text = "e" + rank + "g" + rank;
+	else if (text == "ooo" || text == "000")
+		text = "e" + rank + "c" + rank;
+
 	InputStatus = STATUS::INVALID;
 	if (text == "quit" || text == "exit")
 		InputStatus = STATUS::QUIT;
@@ -72,6 +79,8 @@ void Chess::PossibilitiesFiller(){
 			if (piece->GetColor() != Turn)
 				continue; // only the player who moves now needs moves
 			piece->PossibilitiesFiller(x, y, board.ChessBoard);
+			if (dynamic_cast<King*>(piece) != NULL)
+				board.CastlingFiller(x, y);
 			RemoveIllegalMoves(x, y);
 		}
 }
@@ -112,8 +121,7 @@ bool Chess::ValidateMove() {
 
 
 void Chess::MovePiece() {
-	board.ChessBoard[ty][tx_int] = board.ChessBoard[cy][cx_int];
-	board.ChessBoard[cy][cx_int] = NULL;
+	board.Move(cx_int, cy, tx_int, ty);
 	Turn = (Turn == WHITE) ? BLACK : WHITE;
 	//CopyPos.clear();
 	//CopyPosFiller();
@@ -185,6 +193,7 @@ std::wstring Chess::EnemyName() {
 
 void Chess::PrintHelp() {
 	std::wcout << "type the cell of your piece then where you want it to go, for example: e2 e4\n";
+	std::wcout << "o-o / o-o-o - castling short / long (or just move the king two cells)\n";
 	std::wcout << "help - shows this\n";
 	std::wcout << "resign - give up this game\n";
 	std::wcout << "quit - closes the game\n";
