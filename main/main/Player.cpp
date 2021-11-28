@@ -55,3 +55,27 @@ void Player::InitialInitializer() {
 		PiecesVec[5][i]->SetName(NameOrder[color][5]);
 	}
 }
+
+
+
+Pieces* Player::MakePiece(char type) {
+	std::unique_ptr<Pieces> piece;
+	switch (type) {
+	case 'r':
+		piece = std::make_unique<Rook>();
+		piece->SetName(color == WHITE ? Wrook : Brook); break;
+	case 'b':
+		piece = std::make_unique<Bishop>();
+		piece->SetName(color == WHITE ? Wbishop : Bbishop); break;
+	case 'n':
+		piece = std::make_unique<Knight>();
+		piece->SetName(color == WHITE ? Wknight : Bknight); break;
+	default:
+		piece = std::make_unique<Queen>();
+		piece->SetName(color == WHITE ? Wqueen : Bqueen); break;
+	}
+	piece->SetColor(color);
+	piece->HasMoved = true;
+	Promoted.push_back(std::move(piece));
+	return Promoted.back().get();
+}

@@ -5,6 +5,7 @@ Chess::Chess() {
 	//BlackPlayer.SetColor(BLACK);
 	//WhitePlayer.SetColor(WHITE);
 	GameOver = false;
+	Promotion = 0;
 	Turn = WHITE; // white always starts
 	Report = ReportStatus::NONE;
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
@@ -61,8 +62,11 @@ void Chess::ValidateInput() {
 		Report = ReportStatus::HELP;
 	else if (text == "resign")
 		Resign();
-	else if (text.size() == 4 && ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty))
+	else if ((text.size() == 4 || (text.size() == 5 && std::string("qrbn").find(text[4]) != std::string::npos))
+		&& ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty)) {
+		Promotion = (text.size() == 5) ? text[4] : 0;
 		InputStatus = STATUS::VALID;
+	}
 	else
 		Report = ReportStatus::BADINPUT;
 }
@@ -117,13 +121,46 @@ bool Chess::ValidateMove() {
 				ValidOrNot = true;
 				Report = ReportStatus::SUCCESSFUL;
 			}
+	if (ValidOrNot && Promotion != 0 && !IsPromotionMove()) { // typed a new piece for a normal move
+		Report = ReportStatus::FAIL;
+		return false;
+	}
 	return ValidOrNot;
 }
 
 
 
+bool Chess::IsPromotionMove() {
+	return dynamic_cast<Pawn*>(board.ChessBoard[cy][cx_int]) != NULL && (ty == 0 || ty == 7);
+}
+
+
+
+char Chess::AskPromotion() {
+	std::string answer;
+	while (true) {
+		std::wcout << "your pawn made it! pick q (queen), r (rook), b (bishop) or n (knight) > ";
+		if (!std::getline(std::cin, answer))
+			return 'q';
+		if (!answer.empty()) {
+			char type = (char)tolower((unsigned char)answer[0]);
+			if (std::string("qrbn").find(type) != std::string::npos)
+				return type;
+		}
+	}
+}
+
+
+
 void Chess::MovePiece() {
+	bool Promoting = IsPromotionMove();
 	board.Move(cx_int, cy, tx_int, ty);
+	if (Promoting) {
+		if (Promotion == 0)
+			Promotion = AskPromotion();
+		Player& player = (Turn == WHITE) ? WhitePlayer : BlackPlayer;
+		board.ChessBoard[ty][tx_int] = player.MakePiece(Promotion);
+	}
 	Turn = (Turn == WHITE) ? BLACK : WHITE;
 	//CopyPos.clear();
 	//CopyPosFiller();
@@ -196,6 +233,7 @@ std::wstring Chess::EnemyName() {
 void Chess::PrintHelp() {
 	std::wcout << "type the cell of your piece then where you want it to go, for example: e2 e4\n";
 	std::wcout << "o-o / o-o-o - castling short / long (or just move the king two cells)\n";
+	std::wcout << "e7 e8 q - promote a pawn (q, r, b or n), if you dont type it the game asks\n";
 	std::wcout << "help - shows this\n";
 	std::wcout << "resign - give up this game\n";
 	std::wcout << "quit - closes the game\n";

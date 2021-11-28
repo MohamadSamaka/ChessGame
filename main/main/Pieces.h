@@ -40,6 +40,7 @@ protected:
 public:
 	std::vector<std::vector<int>> PossibleMoves;
 	bool HasMoved = false; // needed for castling
+	virtual ~Pieces() {}
 	void SetName(std::wstring name);
 	void SetColor(int color);
 	int GetColor();

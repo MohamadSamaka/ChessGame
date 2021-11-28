@@ -11,6 +11,7 @@ protected:
 	bool GameOver;
 	std::wstring Result; // how the game ended
 	int Turn; // who plays now, WHITE or BLACK
+	char Promotion; // what the pawn should turn into, 0 if not typed
 	//std::vector<std::vector<int>>CopyPos = {}; /*Stores The Coords Of Already Exist Pieces, These Coords Gonna Be Avoided
 	//										   When We Make The Possible Moves*/
 	//Player WhitePlayer;
@@ -23,6 +24,8 @@ protected:
 	bool HasAnyMove();
 	void CheckGameEnd();
 	void Resign();
+	char AskPromotion();
+	bool IsPromotionMove();
 public:
 	Player WhitePlayer{ 1 };
 	Player BlackPlayer{ 0 };
