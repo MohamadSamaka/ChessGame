@@ -171,12 +171,16 @@ bool Board::IsInCheck(int color) {
 
 bool Board::LeavesKingInCheck(int x, int y, int tx, int ty) {
 	Pieces* Moving = ChessBoard[y][x];
-	Pieces* Eaten = ChessBoard[ty][tx];
+	// a pawn going diagonally to an empty cell is en passant, so the eaten pawn is beside it
+	int EatY = (dynamic_cast<Pawn*>(Moving) != NULL && tx != x && ChessBoard[ty][tx] == NULL) ? y : ty;
+	Pieces* Eaten = ChessBoard[EatY][tx];
+	ChessBoard[EatY][tx] = NULL;
 	ChessBoard[ty][tx] = Moving;
 	ChessBoard[y][x] = NULL;
 	bool InCheck = IsInCheck(Moving->GetColor());
 	ChessBoard[y][x] = Moving;
-	ChessBoard[ty][tx] = Eaten;
+	ChessBoard[ty][tx] = NULL;
+	ChessBoard[EatY][tx] = Eaten;
 	return InCheck;
 }
 
@@ -209,12 +213,29 @@ void Board::CastlingFiller(int x, int y) {
 
 void Board::Move(int x, int y, int tx, int ty) {
 	Pieces* Moving = ChessBoard[y][x];
+	bool IsPawn = dynamic_cast<Pawn*>(Moving) != NULL;
+	if (IsPawn && tx == EnPassantX && ty == EnPassantY)
+		ChessBoard[y][tx] = NULL; // en passant
+
 	ChessBoard[ty][tx] = Moving;
 	ChessBoard[y][x] = NULL;
 	Moving->HasMoved = true;
+
+	EnPassantX = EnPassantY = -1;
+	if (IsPawn && std::abs(ty - y) == 2) {
+		EnPassantX = x;
+		EnPassantY = (y + ty) / 2;
+	}
 
 	if (dynamic_cast<King*>(Moving) != NULL && std::abs(tx - x) == 2) { // castling, bring the rook too
 		int RookX = (tx > x) ? 7 : 0;
 		Move(RookX, y, (x + tx) / 2, y);
 	}
+}
+
+
+
+void Board::EnPassantFiller(int x, int y) {
+	if (EnPassantX != -1 && ChessBoard[y][x]->Attacks(x, y, EnPassantX, EnPassantY, ChessBoard))
+		ChessBoard[y][x]->PossibleMoves.push_back({ EnPassantY, EnPassantX });
 }

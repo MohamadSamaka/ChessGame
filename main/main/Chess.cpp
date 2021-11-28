@@ -81,6 +81,8 @@ void Chess::PossibilitiesFiller(){
 			piece->PossibilitiesFiller(x, y, board.ChessBoard);
 			if (dynamic_cast<King*>(piece) != NULL)
 				board.CastlingFiller(x, y);
+			if (dynamic_cast<Pawn*>(piece) != NULL)
+				board.EnPassantFiller(x, y);
 			RemoveIllegalMoves(x, y);
 		}
 }
