@@ -6,12 +6,14 @@ Chess::Chess() {
 	//WhitePlayer.SetColor(WHITE);
 	GameOver = false;
 	Promotion = 0;
+	HalfMoves = 0;
 	Turn = WHITE; // white always starts
 	Report = ReportStatus::NONE;
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
 	board.InitialInitializer(BlackPlayer.PiecesVec, BlackPlayer.GetColor());
 	//CopyPosFiller();
 	PossibilitiesFiller();
+	Seen[PositionKey()] = 1;
 	board.BoardPrinter();
 }
 
@@ -62,6 +64,8 @@ void Chess::ValidateInput() {
 		Report = ReportStatus::HELP;
 	else if (text == "resign")
 		Resign();
+	else if (text == "draw")
+		OfferDraw();
 	else if ((text.size() == 4 || (text.size() == 5 && std::string("qrbn").find(text[4]) != std::string::npos))
 		&& ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty)) {
 		Promotion = (text.size() == 5) ? text[4] : 0;
@@ -154,6 +158,7 @@ char Chess::AskPromotion() {
 
 void Chess::MovePiece() {
 	bool Promoting = IsPromotionMove();
+	bool Irreversible = board.ChessBoard[ty][tx_int] != NULL || board.ChessBoard[cy][cx_int]->Symbol() == 'p';
 	board.Move(cx_int, cy, tx_int, ty);
 	if (Promoting) {
 		if (Promotion == 0)
@@ -165,6 +170,13 @@ void Chess::MovePiece() {
 	//CopyPos.clear();
 	//CopyPosFiller();
 	PossibilitiesFiller();
+	if (Irreversible) { // old positions can never come back after this
+		HalfMoves = 0;
+		Seen.clear();
+	}
+	else
+		HalfMoves++;
+	Seen[PositionKey()]++;
 	CheckGameEnd();
 	//board.ChessBoard[ty][tx_int]->PossibilitiesFiller(tx_int, ty);
 }
@@ -183,13 +195,78 @@ bool Chess::HasAnyMove() {
 
 
 void Chess::CheckGameEnd() {
-	if (HasAnyMove())
+	if (!HasAnyMove())
+		Result = board.IsInCheck(Turn) ? L"checkmate! " + EnemyName() + L" wins" : std::wstring(L"stalemate! its a draw");
+	else if (NotEnoughPieces())
+		Result = L"draw! nobody has enough pieces to checkmate";
+	else if (HalfMoves >= 100)
+		Result = L"draw! 50 moves without eating or moving a pawn";
+	else if (Seen[PositionKey()] >= 3)
+		Result = L"draw! the same position showed up 3 times";
+	else
 		return;
 	GameOver = true;
-	if (board.IsInCheck(Turn))
-		Result = L"checkmate! " + EnemyName() + L" wins";
+}
+
+
+
+std::string Chess::PositionKey() {
+	std::string key;
+	bool CanEnPassant = false;
+	for (int y = 0; y < 8; y++)
+		for (int x = 0; x < 8; x++) {
+			Pieces* piece = board.ChessBoard[y][x];
+			if (piece == NULL) {
+				key += '.';
+				continue;
+			}
+			key += (piece->GetColor() == WHITE) ? (char)toupper(piece->Symbol()) : piece->Symbol();
+			// a rook that can still castle makes it a different position
+			Pieces* king = board.ChessBoard[y][4];
+			if (piece->Symbol() == 'r' && !piece->HasMoved && (x == 0 || x == 7) && king != NULL
+				&& king->Symbol() == 'k' && king->GetColor() == piece->GetColor() && !king->HasMoved)
+				key += '*';
+			if (piece->Symbol() == 'p')
+				for (const auto& move : piece->PossibleMoves)
+					if (move[0] == board.EnPassantY && move[1] == board.EnPassantX)
+						CanEnPassant = true;
+		}
+	key += (Turn == WHITE) ? 'w' : 'b';
+	if (CanEnPassant)
+		key += std::to_string(board.EnPassantX);
+	return key;
+}
+
+
+
+bool Chess::NotEnoughPieces() {
+	int Knights = 0, LightBishops = 0, DarkBishops = 0;
+	for (int y = 0; y < 8; y++)
+		for (int x = 0; x < 8; x++) {
+			if (board.ChessBoard[y][x] == NULL)
+				continue;
+			switch (board.ChessBoard[y][x]->Symbol()) {
+			case 'k': break;
+			case 'n': Knights++; break;
+			case 'b': ((x + y) % 2 ? LightBishops : DarkBishops)++; break;
+			default: return false; // a pawn, rook or queen can still win
+			}
+		}
+	if (Knights + LightBishops + DarkBishops <= 1)
+		return true;
+	return Knights == 0 && (LightBishops == 0 || DarkBishops == 0);
+}
+
+
+
+void Chess::OfferDraw() {
+	if (AskYesNo(EnemyName() + L", " + TurnName() + L" offers a draw, do you accept?")) {
+		GameOver = true;
+		Result = L"draw by agreement";
+		Report = ReportStatus::NONE;
+	}
 	else
-		Result = L"stalemate! its a draw";
+		Report = ReportStatus::REFUSED;
 }
 
 
@@ -235,6 +312,7 @@ void Chess::PrintHelp() {
 	std::wcout << "o-o / o-o-o - castling short / long (or just move the king two cells)\n";
 	std::wcout << "e7 e8 q - promote a pawn (q, r, b or n), if you dont type it the game asks\n";
 	std::wcout << "help - shows this\n";
+	std::wcout << "draw - offer a draw\n";
 	std::wcout << "resign - give up this game\n";
 	std::wcout << "quit - closes the game\n";
 }
@@ -258,6 +336,8 @@ void Chess::BoardPrintWithReport(){
 		std::wcout << "[-] Please enter a valid value ! (example: e2 e4)\n"; break;
 	case ReportStatus::HELP:
 		PrintHelp(); break;
+	case ReportStatus::REFUSED:
+		std::wcout << "[-] no draw, keep playing\n"; break;
 	}
 	if (GameOver) {
 		std::wcout << "[*] " << Result << "\n";

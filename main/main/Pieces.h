@@ -48,6 +48,7 @@ public:
 	void PrintName();
 	virtual void PossibilitiesFiller(int x, int y, const Grid& b) = 0;
 	virtual bool Attacks(int x, int y, int tx, int ty, const Grid& b) const = 0; // can the piece at (x, y) hit (tx, ty)?
+	virtual char Symbol() const = 0; // k, q, r, b, n or p
 };
 
 
@@ -56,6 +57,7 @@ class King :public Pieces
 {
 public:
 	King() {};
+	char Symbol() const override { return 'k'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
@@ -66,6 +68,7 @@ class Queen :public Pieces
 {
 public:
 	Queen() {};
+	char Symbol() const override { return 'q'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
@@ -76,6 +79,7 @@ class Bishop :public Pieces
 {
 public:
 	Bishop() {};
+	char Symbol() const override { return 'b'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
@@ -86,6 +90,7 @@ class Knight :public Pieces
 {
 public:
 	Knight() {};
+	char Symbol() const override { return 'n'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
@@ -96,6 +101,7 @@ class Rook :public Pieces
 {
 public:
 	Rook() {};
+	char Symbol() const override { return 'r'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };
@@ -106,6 +112,7 @@ class Pawn:public Pieces
 {
 public:
 	Pawn() {};
+	char Symbol() const override { return 'p'; }
 	void PossibilitiesFiller(int x, int y, const Grid& b)override;
 	bool Attacks(int x, int y, int tx, int ty, const Grid& b) const override;
 };

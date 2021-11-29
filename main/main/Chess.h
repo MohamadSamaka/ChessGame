@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include <string>
 #include "Board.h"
 //#include "Players.h"
@@ -12,6 +13,11 @@ protected:
 	std::wstring Result; // how the game ended
 	int Turn; // who plays now, WHITE or BLACK
 	char Promotion; // what the pawn should turn into, 0 if not typed
+	int HalfMoves; // moves since someone ate or moved a pawn (50 moves rule)
+	std::map<std::string, int> Seen; // how many times each position showed up
+	std::string PositionKey();
+	bool NotEnoughPieces();
+	void OfferDraw();
 	//std::vector<std::vector<int>>CopyPos = {}; /*Stores The Coords Of Already Exist Pieces, These Coords Gonna Be Avoided
 	//										   When We Make The Possible Moves*/
 	//Player WhitePlayer;
@@ -32,7 +38,7 @@ public:
 	//Player WhitePlayer;
 	Board board;
 	enum class STATUS { VALID, INVALID, QUIT }; //Input Status
-	enum class ReportStatus {NONE, SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP}; //Result Of Tying To Move Piece
+	enum class ReportStatus {NONE, SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP, REFUSED}; //Result Of Tying To Move Piece
 	STATUS InputStatus;
 	ReportStatus Report;
 	Chess();
