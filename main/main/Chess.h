@@ -1,6 +1,7 @@
 #pragma once
 #include <map>
 #include <string>
+#include <vector>
 #include "Board.h"
 //#include "Players.h"
 //#include "Player.h"
@@ -32,13 +33,19 @@ protected:
 	void Resign();
 	char AskPromotion();
 	bool IsPromotionMove();
+	std::vector<std::string> History; // all the moves of this game
+	std::wstring Captured[2]; // what every player ate, indexed by color
+	std::string CellName(int x, int y);
+	void PrintMoves(int x, int y);
+	void PrintHistory();
+	void PrintCaptured();
 public:
 	Player WhitePlayer{ 1 };
 	Player BlackPlayer{ 0 };
 	//Player WhitePlayer;
 	Board board;
 	enum class STATUS { VALID, INVALID, QUIT }; //Input Status
-	enum class ReportStatus {NONE, SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP, REFUSED}; //Result Of Tying To Move Piece
+	enum class ReportStatus {NONE, SUCCESSFUL, FAIL, EMPTY, WRONGTURN, BADINPUT, HELP, REFUSED, SHOWMOVES, HISTORY}; //Result Of Tying To Move Piece
 	STATUS InputStatus;
 	ReportStatus Report;
 	Chess();

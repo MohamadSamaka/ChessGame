@@ -127,15 +127,31 @@ void Board::InitialInitializer(std::vector<std::vector<Pieces*>> pieces, int col
 		//		}
 }
 
-void Board::BoardPrinter() {
+void Board::BoardPrinter(const std::vector<std::vector<int>>* Marks) {
 	system("cls");
 	std::wcout << "  a b c d e f g h\n";
 	std::wcout << " -----------------\n";
 	for (int i = 7; i >= 0; i--) // white sits at the bottom
 	{
-		std::wcout << i + 1 << '|';
-		for (int j = 0; j < 8; j++)
-			std::wcout << (ChessBoard[i][j] != NULL ? ChessBoard[i][j]->GetName() : L" ") << '|';
+		bool Marked[8] = {};
+		if (Marks != NULL)
+			for (const auto& move : *Marks)
+				if (move[0] == i)
+					Marked[move[1]] = true;
+
+		std::wcout << i + 1;
+		for (int j = 0; j <= 8; j++) {
+			// a piece that can be eaten gets > < around it, an empty cell you can go to gets a *
+			bool Left = j > 0 && Marked[j - 1] && ChessBoard[i][j - 1] != NULL;
+			bool Right = j < 8 && Marked[j] && ChessBoard[i][j] != NULL;
+			std::wcout << (Right ? '>' : (Left ? '<' : '|'));
+			if (j == 8)
+				break;
+			if (ChessBoard[i][j] != NULL)
+				std::wcout << ChessBoard[i][j]->GetName();
+			else
+				std::wcout << (Marked[j] ? '*' : ' ');
+		}
 		std::wcout << i + 1 << std::endl;
 		if (i > 0)
 			std::wcout << " |-+-+-+-+-+-+-+-|\n";

@@ -1,4 +1,5 @@
 #include <cctype>
+#include <cstdlib>
 #include <string>
 #include "Chess.h"
 Chess::Chess() {
@@ -66,6 +67,10 @@ void Chess::ValidateInput() {
 		Resign();
 	else if (text == "draw")
 		OfferDraw();
+	else if (text == "history")
+		Report = ReportStatus::HISTORY;
+	else if (text.size() == 7 && text.compare(0, 5, "moves") == 0 && ReadSquare(text, 5, cx_int, cy))
+		Report = ReportStatus::SHOWMOVES;
 	else if ((text.size() == 4 || (text.size() == 5 && std::string("qrbn").find(text[4]) != std::string::npos))
 		&& ReadSquare(text, 0, cx_int, cy) && ReadSquare(text, 2, tx_int, ty)) {
 		Promotion = (text.size() == 5) ? text[4] : 0;
@@ -158,13 +163,27 @@ char Chess::AskPromotion() {
 
 void Chess::MovePiece() {
 	bool Promoting = IsPromotionMove();
-	bool Irreversible = board.ChessBoard[ty][tx_int] != NULL || board.ChessBoard[cy][cx_int]->Symbol() == 'p';
+	Pieces* Moving = board.ChessBoard[cy][cx_int];
+	Pieces* Victim = board.ChessBoard[ty][tx_int];
+	if (Victim == NULL && Moving->Symbol() == 'p' && tx_int != cx_int)
+		Victim = board.ChessBoard[cy][tx_int]; // en passant
+	bool Irreversible = Victim != NULL || Moving->Symbol() == 'p';
+
+	std::string text; // how the move goes into the history
+	if (Moving->Symbol() == 'k' && std::abs(tx_int - cx_int) == 2)
+		text = (tx_int > cx_int) ? "o-o" : "o-o-o";
+	else
+		text = CellName(cx_int, cy) + (Victim != NULL ? "x" : "-") + CellName(tx_int, ty);
+	if (Victim != NULL)
+		Captured[Turn] += Victim->GetName();
+
 	board.Move(cx_int, cy, tx_int, ty);
 	if (Promoting) {
 		if (Promotion == 0)
 			Promotion = AskPromotion();
 		Player& player = (Turn == WHITE) ? WhitePlayer : BlackPlayer;
 		board.ChessBoard[ty][tx_int] = player.MakePiece(Promotion);
+		text += std::string("=") + Promotion;
 	}
 	Turn = (Turn == WHITE) ? BLACK : WHITE;
 	//CopyPos.clear();
@@ -177,6 +196,9 @@ void Chess::MovePiece() {
 	else
 		HalfMoves++;
 	Seen[PositionKey()]++;
+	if (board.IsInCheck(Turn))
+		text += HasAnyMove() ? "+" : "#";
+	History.push_back(text);
 	CheckGameEnd();
 	//board.ChessBoard[ty][tx_int]->PossibilitiesFiller(tx_int, ty);
 }
@@ -311,6 +333,8 @@ void Chess::PrintHelp() {
 	std::wcout << "type the cell of your piece then where you want it to go, for example: e2 e4\n";
 	std::wcout << "o-o / o-o-o - castling short / long (or just move the king two cells)\n";
 	std::wcout << "e7 e8 q - promote a pawn (q, r, b or n), if you dont type it the game asks\n";
+	std::wcout << "moves e2 - shows where the piece on e2 can go\n";
+	std::wcout << "history - shows all the moves of this game\n";
 	std::wcout << "help - shows this\n";
 	std::wcout << "draw - offer a draw\n";
 	std::wcout << "resign - give up this game\n";
@@ -319,9 +343,72 @@ void Chess::PrintHelp() {
 
 
 
+std::string Chess::CellName(int x, int y) {
+	std::string name;
+	name += (char)('a' + x);
+	name += (char)('1' + y);
+	return name;
+}
+
+
+
+void Chess::PrintMoves(int x, int y) {
+	const auto& moves = board.ChessBoard[y][x]->PossibleMoves;
+	if (moves.empty()) {
+		std::wcout << "[-] this piece cant go anywhere right now\n";
+		return;
+	}
+	std::wcout << "[?] " << CellName(x, y).c_str() << " can go to:";
+	for (const auto& move : moves)
+		std::wcout << " " << CellName(move[1], move[0]).c_str();
+	std::wcout << "\n";
+}
+
+
+
+void Chess::PrintHistory() {
+	if (History.empty()) {
+		std::wcout << "no moves yet\n";
+		return;
+	}
+	for (size_t i = 0; i < History.size(); i += 2) {
+		std::wcout << i / 2 + 1 << ". " << History[i].c_str();
+		if (i + 1 < History.size())
+			std::wcout << "   " << History[i + 1].c_str();
+		std::wcout << "\n";
+	}
+}
+
+
+
+void Chess::PrintCaptured() {
+	if (!Captured[WHITE].empty())
+		std::wcout << "white ate: " << Captured[WHITE] << "\n";
+	if (!Captured[BLACK].empty())
+		std::wcout << "black ate: " << Captured[BLACK] << "\n";
+	if (!History.empty())
+		std::wcout << "last move: " << History.back().c_str() << "\n";
+}
+
+
+
 void Chess::BoardPrintWithReport(){
-	board.BoardPrinter();
+	const std::vector<std::vector<int>>* Marks = NULL;
+	if (Report == ReportStatus::SHOWMOVES) {
+		if (board.ChessBoard[cy][cx_int] == NULL)
+			Report = ReportStatus::EMPTY;
+		else if (board.ChessBoard[cy][cx_int]->GetColor() != Turn)
+			Report = ReportStatus::WRONGTURN;
+		else
+			Marks = &board.ChessBoard[cy][cx_int]->PossibleMoves;
+	}
+	board.BoardPrinter(Marks);
+	PrintCaptured();
 	switch (Report) {
+	case ReportStatus::SHOWMOVES:
+		PrintMoves(cx_int, cy); break;
+	case ReportStatus::HISTORY:
+		PrintHistory(); break;
 	case ReportStatus::NONE:
 		break;
 	case ReportStatus::EMPTY:
