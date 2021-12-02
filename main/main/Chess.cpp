@@ -2,9 +2,8 @@
 #include <cstdlib>
 #include <string>
 #include "Chess.h"
+
 Chess::Chess() {
-	//BlackPlayer.SetColor(BLACK);
-	//WhitePlayer.SetColor(WHITE);
 	GameOver = false;
 	Promotion = 0;
 	HalfMoves = 0;
@@ -12,22 +11,10 @@ Chess::Chess() {
 	Report = ReportStatus::NONE;
 	board.InitialInitializer(WhitePlayer.PiecesVec, WhitePlayer.GetColor());
 	board.InitialInitializer(BlackPlayer.PiecesVec, BlackPlayer.GetColor());
-	//CopyPosFiller();
 	PossibilitiesFiller();
 	Seen[PositionKey()] = 1;
 	board.BoardPrinter();
 }
-
-
-//void Chess::CopyPosFiller() {
-//	for (int y = 0; y < 8; y++)
-//		for (int x = 0; x < 8; x++)
-//			if (board.ChessBoard[y][x] != NULL)
-//				CopyPos.push_back({ y, x , board.ChessBoard[y][x]->GetColor()});
-//			else
-//				CopyPos.push_back({ y, x , -1 });
-//}
-
 
 
 bool Chess::ReadSquare(const std::string& text, int pos, int& x, int& y) {
@@ -116,10 +103,8 @@ void Chess::RemoveIllegalMoves(int x, int y) {
 bool Chess::ValidateMove() {
 	bool ValidOrNot = false;
 	Report = ReportStatus::FAIL;
-	//std::wcout << board.ChessBoard[cy][cx_int]->PossibleMoves.size();
 	if (board.ChessBoard[cy][cx_int] == NULL) {
 		Report = ReportStatus::EMPTY;
-		//return false;
 	}
 	else if (board.ChessBoard[cy][cx_int]->GetColor() != Turn)
 		Report = ReportStatus::WRONGTURN;
@@ -186,8 +171,6 @@ void Chess::MovePiece() {
 		text += std::string("=") + Promotion;
 	}
 	Turn = (Turn == WHITE) ? BLACK : WHITE;
-	//CopyPos.clear();
-	//CopyPosFiller();
 	PossibilitiesFiller();
 	if (Irreversible) { // old positions can never come back after this
 		HalfMoves = 0;
@@ -200,7 +183,6 @@ void Chess::MovePiece() {
 		text += HasAnyMove() ? "+" : "#";
 	History.push_back(text);
 	CheckGameEnd();
-	//board.ChessBoard[ty][tx_int]->PossibilitiesFiller(tx_int, ty);
 }
 
 
@@ -414,7 +396,9 @@ void Chess::BoardPrintWithReport(){
 	case ReportStatus::EMPTY:
 		std::wcout << "[-] You picked an empty cell! - try again now!\n"; break;
 	case ReportStatus::SUCCESSFUL:
-		std::wcout << "[+] The piece has been moved successfully! - do you next move now\n"; break;
+		if (!GameOver)
+			std::wcout << "[+] The piece has been moved successfully! - do your next move now\n";
+		break;
 	case ReportStatus::FAIL:
 		std::wcout << "[-] Make sure from your move - try again now!\n"; break;
 	case ReportStatus::WRONGTURN:

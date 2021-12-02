@@ -2,7 +2,6 @@
 #include "Player.h"
 
 Player::Player() {
-	//InitialInitializer();
 }
 
 Player::Player(int color) {

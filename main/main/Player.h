@@ -1,9 +1,7 @@
 #pragma once
 #include <iostream>
 #include <memory>
-//#include "Board.h"
 #include "Pieces.h"
-#include "Player.h"
 
 class Player{
 	int color;
@@ -12,7 +10,6 @@ class Player{
 public:
 	Player();
 	Player(int color);
-	/*Player(int color) :Player(){};*/
 	void InitialInitializer();
 	std::vector<std::vector<Pieces*>> PiecesVec = { {}, {}, {}, {}, {}, {} };
 	int GetColor();
