@@ -13,7 +13,7 @@ CXX      := g++
 CXXFLAGS := -std=c++14 -Wall -Wextra -O2 -MMD -MP
 LDFLAGS  := -static
 
-SRC_DIR   := main/main
+SRC_DIR   := src
 BUILD_DIR := build
 TARGET    := $(BUILD_DIR)/chess.exe
 

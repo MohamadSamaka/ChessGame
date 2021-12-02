@@ -46,7 +46,7 @@ means you can eat it.
 - draw by repeating a position 3 times, by the 50 moves rule, when nobody has enough
   pieces to checkmate, or by agreement
 
-## The code
+## The code (in `src`)
 
 | File           | What's inside                                         |
 |----------------|-------------------------------------------------------|
