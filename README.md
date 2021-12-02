@@ -4,8 +4,16 @@ A two player chess game that runs in the Windows console, written in C++.
 
 ## How to run
 
-1. Open `main/main.sln` in Visual Studio 2019.
-2. Build and run it (Ctrl + F5).
+You need Windows, `g++` and GNU `make` (for example from [MSYS2](https://www.msys2.org/)).
+
+| Command        | What it does                      |
+|----------------|-----------------------------------|
+| `make`         | compiles and links the game       |
+| `make run`     | builds it and starts it           |
+| `make clean`   | deletes everything that was built |
+| `make rebuild` | builds everything from scratch    |
+
+The game ends up in `build/chess.exe`.
 
 It uses `io.h` and `system("cls")`, so it only works on Windows. If the pieces show up as
 squares, change the console font to one that has the chess symbols.

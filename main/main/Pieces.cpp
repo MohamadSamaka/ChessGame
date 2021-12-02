@@ -120,7 +120,7 @@ void Pawn::PossibilitiesFiller(int x, int y, const Grid& b) {
 
 
 
-bool King::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+bool King::Attacks(int x, int y, int tx, int ty, const Grid&) const {
 	int dx = std::abs(tx - x), dy = std::abs(ty - y);
 	return dx <= 1 && dy <= 1 && (dx + dy) != 0;
 }
@@ -143,7 +143,7 @@ bool Bishop::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
 
 
 
-bool Knight::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+bool Knight::Attacks(int x, int y, int tx, int ty, const Grid&) const {
 	return std::abs(tx - x) * std::abs(ty - y) == 2;
 }
 
@@ -155,7 +155,7 @@ bool Rook::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
 
 
 
-bool Pawn::Attacks(int x, int y, int tx, int ty, const Grid& b) const {
+bool Pawn::Attacks(int x, int y, int tx, int ty, const Grid&) const {
 	int F = (color == WHITE) ? 1 : -1;
 	return ty == y + F && std::abs(tx - x) == 1; // pawns only eat diagonally
 }

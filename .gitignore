@@ -1,17 +1,5 @@
-# visual studio
-.vs/
-*.user
-
 # build output
-Debug/
-Release/
-x64/
-x86/
+build/
 *.exe
-*.obj
-*.pdb
-*.ilk
-*.idb
-*.ipch
-*.tlog
-*.log
+*.o
+*.d
